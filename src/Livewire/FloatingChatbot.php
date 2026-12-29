@@ -12,6 +12,7 @@ use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
 use Laravel\Ai\Models\Conversation;
 use Laravel\Ai\Streaming\Events\TextDelta;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use RuntimeException;
 use Throwable;
@@ -20,6 +21,7 @@ class FloatingChatbot extends Component
 {
     public array $messages = [];
 
+    #[Locked]
     public ?string $conversationId = null;
 
     public bool $sending = false;
