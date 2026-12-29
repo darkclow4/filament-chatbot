@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\Conversational;
+use Laravel\Ai\Models\Conversation;
 use Laravel\Ai\Streaming\Events\TextDelta;
 use Livewire\Component;
 use RuntimeException;
@@ -194,14 +195,11 @@ class FloatingChatbot extends Component
 
     protected function restoreLatestConversation(): void
     {
-        $userId = $this->getAuthenticatedUser()->getAuthIdentifier();
+        $user = $this->getAuthenticatedUser();
 
-        if (! is_string($userId) && ! is_int($userId)) {
-            return;
-        }
-
-        $this->conversationId = DB::table(config('ai.conversations.tables.conversations', 'agent_conversations'))
-            ->where('user_id', $userId)
+        $this->conversationId = Conversation::query()
+            ->where('participant_type', Conversation::participantType($user))
+            ->where('participant_id', Conversation::participantKey($user))
             ->latest('updated_at')
             ->value('id');
     }
@@ -243,7 +241,11 @@ class FloatingChatbot extends Component
 
         $this->messages = $this->messagesQuery()
             ->where('conversation_id', $this->conversationId)
+            ->where(fn (Builder $query): Builder => $query
+                ->where('role', '!=', 'assistant')
+                ->orWhere('content', '!=', ''))
             ->orderBy('created_at')
+            ->orderBy('id')
             ->get(['id', 'role', 'content', 'created_at'])
             ->map(fn (object $message): array => [
                 'id' => $message->id,
@@ -273,7 +275,8 @@ class FloatingChatbot extends Component
 
     protected function messagesQuery(): Builder
     {
-        return DB::table(config('ai.conversations.tables.messages', 'agent_conversation_messages'));
+        return DB::connection(config('ai.conversations.connection'))
+            ->table(config('ai.conversations.tables.messages', 'agent_conversation_messages'));
     }
 
     protected function configuredProvider(): ?string

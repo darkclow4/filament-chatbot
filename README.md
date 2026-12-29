@@ -20,7 +20,7 @@ It mounts a global Livewire chat widget inside your Filament panel, stores conve
 - Laravel 12 or newer
 - Filament 4 or newer
 - Livewire 3 or newer
-- `laravel/ai` configured with at least one working provider
+- `laravel/ai` 1.7 or newer, configured with at least one working provider
 
 ## Installation
 
@@ -48,6 +48,15 @@ Publish Filament assets so the chatbot CSS and JS are available:
 ```bash
 php artisan filament:assets
 ```
+
+## Upgrading From `laravel/ai` 0.x
+
+The conversation tables changed in `laravel/ai` 0.10 and 1.0, and its published migration does not run again. If you have already migrated them, back up your database and add a migration that:
+
+- replaces `user_id` with `participant_type` and `participant_id` on both tables
+- replaces `tool_calls` and `tool_results` with `steps` and `status` on `agent_conversation_messages`
+
+Both migrations are documented in the [Laravel AI upgrade guide](https://github.com/laravel/ai/blob/1.x/UPGRADE.md). The Bedrock provider also requires installing `aws/aws-sdk-php` yourself.
 
 ## Package Registration
 

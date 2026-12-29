@@ -19,7 +19,7 @@
     "require": {
         "php": "^8.3",
         "filament/filament": "^4.0 || ^5.0",
-        "laravel/ai": "^0.6.8",
+        "laravel/ai": "^1.7",
         "illuminate/contracts": "^12.0 || ^13.0",
         "livewire/livewire": "^3.0 || ^4.0",
         "spatie/laravel-package-tools": "^1.92"
